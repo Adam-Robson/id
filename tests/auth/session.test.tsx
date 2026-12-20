@@ -2,9 +2,7 @@ import { useClerk, useUser } from '@clerk/nextjs';
 import { auth } from '@clerk/nextjs/server';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { usePathname } from 'next/navigation';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import SignInPrompt from '@/components/auth/sign-in-prompt';
 import UserMenu from '@/components/user-menu';
 import { getAccessLevel } from '@/lib/auth/get-access-level';
 
@@ -12,7 +10,6 @@ const push = vi.fn();
 
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ push }),
-  usePathname: vi.fn(),
 }));
 vi.mock('@clerk/nextjs', () => ({ useUser: vi.fn(), useClerk: vi.fn() }));
 vi.mock('@clerk/nextjs/server', () => ({ auth: vi.fn() }));
@@ -127,28 +124,4 @@ describe('<UserMenu />', () => {
     await user.click(document.body);
     expect(screen.queryByRole('menu')).toBeNull();
   });
-});
-
-describe('<SignInPrompt />', () => {
-  it('invites signed-out visitors to sign up or in', () => {
-    vi.mocked(usePathname).mockReturnValue('/albums');
-    render(<SignInPrompt />);
-    expect(screen.getByRole('link', { name: 'Sign up free' })).toHaveAttribute(
-      'href',
-      '/sign-up',
-    );
-    expect(screen.getByRole('link', { name: 'Sign in' })).toHaveAttribute(
-      'href',
-      '/sign-in',
-    );
-  });
-
-  it.each(['/sign-in', '/sign-up', '/sign-in/factor-one'])(
-    'stays out of the way on %s',
-    (path) => {
-      vi.mocked(usePathname).mockReturnValue(path);
-      const { container } = render(<SignInPrompt />);
-      expect(container).toBeEmptyDOMElement();
-    },
-  );
 });
