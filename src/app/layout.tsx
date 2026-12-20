@@ -5,7 +5,6 @@ import { dmMono, dmSans, fraunces } from '@/app/fonts';
 import SignInPrompt from '@/components/auth/sign-in-prompt';
 import JsonLd from '@/components/json-ld';
 import GlobalProvider from '@/context/global-provider';
-import { getAccessLevel } from '@/lib/auth/get-access-level';
 import { THEME_COOKIE_NAME } from '@/lib/constants/theme';
 import { parseTheme } from '@/lib/utils/parse-theme';
 import './globals.css';
@@ -17,7 +16,6 @@ export default async function RootLayout({
 }>) {
   const cookieStore = await cookies();
   const theme = parseTheme(cookieStore.get(THEME_COOKIE_NAME)?.value);
-  const accessLevel = await getAccessLevel();
 
   return (
     <html
@@ -34,10 +32,10 @@ export default async function RootLayout({
         <JsonLd />
       </head>
       <body className='antialiased'>
-        <ClerkProvider dynamic>
+        <ClerkProvider>
           <GlobalProvider theme={theme}>
             {children}
-            {accessLevel === 'guest' && <SignInPrompt />}
+            <SignInPrompt />
           </GlobalProvider>
         </ClerkProvider>
         <Analytics />
