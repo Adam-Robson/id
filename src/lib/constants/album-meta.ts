@@ -2,7 +2,7 @@ import type { AlbumMeta } from '@/lib/types/album-meta';
 
 /**
  * Presentation metadata for each album, keyed by the album name that
- * `parseSongMeta` derives from the R2 folder structure.
+ * `parseSongTitle` derives from the R2 folder structure.
  *
  * R2 is the source of truth for which albums & songs exist;
  * this module is the source of truth for how they present.
