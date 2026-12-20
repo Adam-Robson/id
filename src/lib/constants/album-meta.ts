@@ -6,11 +6,19 @@ import type { AlbumMeta } from '@/lib/types/album-meta';
  *
  * R2 is the source of truth for which albums & songs exist;
  * this module is the source of truth for how they present.
- * An album that exists in R2 but not here still renders —
- * at the end of the shelf; adding a new album to the bucket
- * will not break the homepage.
+ * An album must be added to both to show up on the site.
+ * Adding a new album to the bucket will not break the homepage.
  */
 export const ALBUM_META: Record<string, AlbumMeta> = {
+  sexcassette: {
+    key: 'sexcassette',
+    title: 'Sex Cassette',
+    slug: 'sex-cassette',
+    catalog: 'LF-007',
+    cover: '/images/albums/sexcassette.webp',
+    year: 2026,
+    order: 7,
+  },
   deardakota: {
     key: 'deardakota',
     title: 'Dear Dakota',
