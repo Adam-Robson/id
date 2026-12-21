@@ -1,6 +1,6 @@
 'use client';
 import { useEffect } from 'react';
-import { useAudio } from '@/context/audio-provider';
+import { useAudio } from '@/lib/hooks/use-audio';
 import type { Song } from '@/lib/types/song';
 
 /**

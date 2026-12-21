@@ -1,66 +1,17 @@
 'use client';
 
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useRef,
-  useState,
-} from 'react';
-import { STREAM_URL_REFRESH_MS } from '@/lib/constants/stream-url';
-import type { AudioProviderType } from '@/lib/types/audio-provider';
+import { useCallback, useRef, useState } from 'react';
+import NowPlaying from '@/components/now-playing';
+import { AudioContext } from '@/context/audio-context';
+import { useAudioEvents } from '@/lib/hooks/use-audio-events';
+import { useStreamSource } from '@/lib/hooks/use-stream-source';
 import type { Song } from '@/lib/types/song';
-
-const AudioContext = createContext<AudioProviderType | null>(null);
-
-export const useAudio = () => {
-  const ctx = useContext(AudioContext);
-  if (!ctx) {
-    throw new Error('useAudio must be used within an AudioProvider');
-  }
-  return ctx;
-};
+import { formatTime } from '@/lib/utils/format-time';
 
 export const AudioProvider = ({ children }: { children: React.ReactNode }) => {
   const songRef = useRef<HTMLAudioElement | null>(null);
-  // Tracks the URL we've loaded imperatively so the sync effect below doesn't
-  // reload (and interrupt) a track we just started inside a user gesture.
-  const loadedSrcRef = useRef('');
-  // When that source was last resolved through /api/stream. The element keeps
-  // reusing the signed R2 URL it was redirected to, which eventually expires —
-  // after that it plays whatever it buffered, then stalls without an error.
-  const loadedAtRef = useRef(0);
-
-  const markLoaded = useCallback((url: string) => {
-    loadedSrcRef.current = url;
-    loadedAtRef.current = Date.now();
-  }, []);
-
-  const isStale = useCallback(
-    () => Date.now() - loadedAtRef.current > STREAM_URL_REFRESH_MS,
-    [],
-  );
-
-  // Re-resolve the current track through /api/stream for a freshly signed
-  // URL, picking up where it left off.
-  const reload = useCallback(
-    (audio: HTMLAudioElement, url: string) => {
-      const resumeAt = audio.currentTime;
-      audio.src = url;
-      markLoaded(url);
-      if (resumeAt > 0) {
-        audio.addEventListener(
-          'loadedmetadata',
-          () => {
-            audio.currentTime = resumeAt;
-          },
-          { once: true },
-        );
-      }
-    },
-    [markLoaded],
-  );
+  const source = useStreamSource();
+  const { isLoaded, markLoaded, isStale, reload } = source;
   const [isPlaying, setIsPlaying] = useState(false);
   const [progress, setProgress] = useState(0);
   const [duration, setDuration] = useState(0);
@@ -87,7 +38,7 @@ export const AudioProvider = ({ children }: { children: React.ReactNode }) => {
         // Assigning src already starts the load — calling load() too would
         // reset it and abort the play() below. Only force load() to recover
         // from an error on the same source.
-        if (loadedSrcRef.current !== url) {
+        if (!isLoaded(url)) {
           audio.src = url;
           markLoaded(url);
         } else if (isStale()) {
@@ -102,7 +53,7 @@ export const AudioProvider = ({ children }: { children: React.ReactNode }) => {
       }
       setCurrent(idx);
     },
-    [songs, markLoaded, isStale],
+    [songs, isLoaded, markLoaded, isStale],
   );
 
   const prev = useCallback(() => {
@@ -126,10 +77,7 @@ export const AudioProvider = ({ children }: { children: React.ReactNode }) => {
       // URL to be near expiry, or playback would stop after the buffered bit.
       if (
         url &&
-        (audio.error ||
-          loadedSrcRef.current !== url ||
-          audio.readyState === 0 ||
-          isStale())
+        (audio.error || !isLoaded(url) || audio.readyState === 0 || isStale())
       ) {
         reload(audio, url);
         audio.load();
@@ -138,7 +86,7 @@ export const AudioProvider = ({ children }: { children: React.ReactNode }) => {
     } else {
       audio.pause();
     }
-  }, [current, songs, isStale, reload]);
+  }, [current, songs, isLoaded, isStale, reload]);
 
   const playAt = useCallback(
     (idx: number) => {
@@ -158,76 +106,16 @@ export const AudioProvider = ({ children }: { children: React.ReactNode }) => {
     setProgress(Number(e.target.value));
   }, []);
 
-  const fmt = useCallback((s: number) => {
-    return `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
-  }, []);
-
-  // Load the current track's source (without autoplaying) and wire up event
-  // listeners. Skips loading when the track was already started imperatively.
-  useEffect(() => {
-    const audio = songRef.current;
-    if (!audio) return;
-    const url = songs[current]?.url;
-    if (!url) return;
-
-    if (loadedSrcRef.current !== url) {
-      setProgress(0);
-      setIsPlaying(false);
-      audio.src = url; // assigning src starts the load on its own
-      markLoaded(url);
-    }
-
-    const onTimeUpdate = () => setProgress(audio.currentTime);
-    const onLoadedMetadata = () => setDuration(audio.duration);
-    const onPlay = () => setIsPlaying(true);
-    const onPause = () => setIsPlaying(false);
-    // A stall on an expired URL never recovers by itself, so fetch a fresh
-    // one and carry on from the same spot.
-    const onStalled = () => {
-      if (audio.paused || !isStale()) return;
-      reload(audio, url);
-      audio.play().catch(() => {});
-    };
-    const onError = () => {
-      setIsPlaying(false);
-      loadedSrcRef.current = ''; // allow the next attempt to reload from scratch
-    };
-    const onEnded = () => {
-      if (songs.length <= 1) {
-        audio.currentTime = 0;
-        audio.play().catch(() => {});
-        return;
-      }
-      // Auto-advance. play() is allowed here because the element already had
-      // user-initiated playback, so this counts as continuation.
-      const nextIdx = (current + 1) % songs.length;
-      const nextUrl = songs[nextIdx]?.url;
-      if (nextUrl) {
-        audio.src = nextUrl;
-        markLoaded(nextUrl);
-        audio.play().catch(() => {});
-      }
-      setCurrent(nextIdx);
-    };
-
-    audio.addEventListener('timeupdate', onTimeUpdate);
-    audio.addEventListener('loadedmetadata', onLoadedMetadata);
-    audio.addEventListener('play', onPlay);
-    audio.addEventListener('pause', onPause);
-    audio.addEventListener('stalled', onStalled);
-    audio.addEventListener('error', onError);
-    audio.addEventListener('ended', onEnded);
-
-    return () => {
-      audio.removeEventListener('timeupdate', onTimeUpdate);
-      audio.removeEventListener('loadedmetadata', onLoadedMetadata);
-      audio.removeEventListener('play', onPlay);
-      audio.removeEventListener('pause', onPause);
-      audio.removeEventListener('stalled', onStalled);
-      audio.removeEventListener('error', onError);
-      audio.removeEventListener('ended', onEnded);
-    };
-  }, [songs, current, markLoaded, isStale, reload]);
+  useAudioEvents({
+    audioRef: songRef,
+    source,
+    songs,
+    current,
+    setCurrent,
+    setProgress,
+    setDuration,
+    setIsPlaying,
+  });
 
   return (
     <AudioContext.Provider
@@ -237,7 +125,7 @@ export const AudioProvider = ({ children }: { children: React.ReactNode }) => {
         seek,
         progress,
         duration,
-        fmt,
+        fmt: formatTime,
         songs,
         setSongs,
         current,
@@ -247,24 +135,7 @@ export const AudioProvider = ({ children }: { children: React.ReactNode }) => {
         next,
       }}
     >
-      <output
-        aria-live='polite'
-        style={{
-          position: 'absolute',
-          width: '0.0625rem',
-          height: '0.0625rem',
-          padding: 0,
-          margin: '-0.0625rem',
-          overflow: 'hidden',
-          clip: 'rect(0,0,0,0)',
-          whiteSpace: 'nowrap',
-          border: 0,
-        }}
-      >
-        {songsLoaded
-          ? `Now playing: ${songs[current]?.title} from ${songs[current]?.album}`
-          : ''}
-      </output>
+      <NowPlaying song={songs[current]} />
 
       {songsLoaded && (
         <audio ref={songRef} preload='metadata'>

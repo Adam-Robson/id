@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import AudioControls from '@/components/audio-controls';
 import '@/components/styles/audio-player.css';
-import { useAudio } from '@/context/audio-provider';
+import { useAudio } from '@/lib/hooks/use-audio';
 import { groupByAlbum } from '@/lib/utils/group-by-album';
 
 /**

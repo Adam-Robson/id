@@ -2,7 +2,7 @@
 import { DownloadSimpleIcon } from '@phosphor-icons/react';
 import Link from 'next/link';
 import PhosphorIcon from '@/components/phosphor-icon';
-import { useAudio } from '@/context/audio-provider';
+import { useAudio } from '@/lib/hooks/use-audio';
 import type { AccessLevel } from '@/lib/types/access-level';
 import type { SongMeta } from '@/lib/types/song-meta';
 import '@/components/styles/track-list.css';
