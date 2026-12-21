@@ -1,16 +1,66 @@
-# WEBSITE FOR LE FOG
+# LE FOG WEBSITE
 
-[![Build & Tests](https://img.shields.io/github/actions/workflow/status/Adam-Robson/id/node.js.yml?branch=main&label=build%20%26%20tests&logo=githubactions&logoColor=white)](https://github.com/Adam-Robson/id/actions/workflows/node.js.yml)
-[![Deployed on Vercel](https://img.shields.io/badge/deployed%20on-Vercel-000000?logo=vercel&logoColor=white)](https://vercel.com)
-[![Node](https://img.shields.io/badge/node-%3E%3D24-5FA04E?logo=nodedotjs&logoColor=white)](.nvmrc)
-[![Next.js](https://img.shields.io/github/package-json/dependency-version/Adam-Robson/id/next?label=next.js&logo=nextdotjs&logoColor=white&color=000000)](https://nextjs.org)
-[![React](https://img.shields.io/github/package-json/dependency-version/Adam-Robson/id/react?label=react&logo=react&logoColor=black&color=61DAFB)](https://react.dev)
-[![TypeScript](https://img.shields.io/github/package-json/dependency-version/Adam-Robson/id/dev/typescript?label=typescript&logo=typescript&logoColor=white&color=3178C6)](https://www.typescriptlang.org)
-[![Tested with Vitest](https://img.shields.io/badge/tested%20with-Vitest-6E9F18?logo=vitest&logoColor=white)](https://vitest.dev)
-[![Linted with Biome](https://img.shields.io/badge/linted%20with-Biome-60A5FA?logo=biome&logoColor=white)](https://biomejs.dev)
-[![Last commit](https://img.shields.io/github/last-commit/Adam-Robson/id)](https://github.com/Adam-Robson/id/commits/main)
+<hr/>
 
-This is the repository for the website for the band LE FOG. It is a
+<table>
+  <caption>
+    Project status & metadata.
+  </caption>
+  <thead>
+    <tr>
+      <th scope="col">Quality Assurance</th>
+      <th scope="col">Tool Versions</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        [![Build & Tests](https://img.shields.io/github/actions/workflow/status/Adam-Robson/id/node.js.yml?branch=main&label=build%20%26%20tests&logo=githubactions&logoColor=white)](https://github.com/Adam-Robson/id/actions/workflows/node.js.yml) 
+      </td>
+      <td>
+        [![Node](https://img.shields.io/badge/node-%3E%3D24-5FA04E?logo=nodedotjs&logoColor=white)](.nvmrc)
+      </td>
+    </tr>
+    <tr>
+      <td>
+        [![Deployed on Vercel](https://img.shields.io/badge/deployed%20on-Vercel-000000?logo=vercel&logoColor=white)](https://vercel.com)
+      </td>
+      <td>
+        [![Next.js](https://img.shields.io/github/package-json/dependency-version/Adam-Robson/id/next?label=next.js&logo=nextdotjs&logoColor=white&color=000000)](https://nextjs.org)
+      </td>
+    </tr>
+    <tr>
+      <td>
+        [![Tested with Vitest](https://img.shields.io/badge/tested%20with-Vitest-6E9F18?logo=vitest&logoColor=white)](https://vitest.dev)
+      </td>
+        <td>
+        [![React](https://img.shields.io/github/package-json/dependency-version/Adam-Robson/id/react?label=react&logo=react&logoColor=black&color=61DAFB)](https://react.dev) <br/>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        [![Linted with Biome](https://img.shields.io/badge/linted%20with-Biome-60A5FA?logo=biome&logoColor=white)](https://biomejs.dev)
+      </td>
+      <td>
+        [![TypeScript](https://img.shields.io/github/package-json/dependency-version/Adam-Robson/id/dev/typescript?label=typescript&logo=typescript&logoColor=white&color=3178C6)](https://www.typescriptlang.org) <br/>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <td>
+        [![Last commit](https://img.shields.io/github/last-commit/Adam-Robson/id)](https://github.com/Adam-Robson/id/commits/main)
+        </td>
+      </td>
+    </tr>
+  </tbody>
+  <tfoot>
+    <tr>
+      <td scope="row" colspan="2">For making your own shields, check out shields.io.</td>
+    </tr>
+  </tfoot>
+</table>
+
+This repository is for the website for the band LE FOG. It is a
 Next.js App Router site that streams the band's catalog from Cloudflare
 R2, gates downloads behind Clerk authentication, and is deployed on
 Vercel.
